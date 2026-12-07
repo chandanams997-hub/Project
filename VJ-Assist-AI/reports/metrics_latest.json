@@ -1,0 +1,68 @@
+{
+    "timestamp": "2026-12-07T06:51:20.505852+00:00",
+    "model_name": "MultinomialNB",
+    "dataset_size": 25,
+    "training_rows": 20,
+    "testing_rows": 5,
+    "class_distribution": {
+        "technical": 10,
+        "account": 5,
+        "general": 3,
+        "network": 2,
+        "hardware": 2,
+        "software": 2,
+        "payment": 1
+    },
+    "preprocessing": "TF-IDF, lowercase, English stop words, unigram and bigram",
+    "threshold": 0.6,
+    "metrics": {
+        "accuracy": 0.4,
+        "macro_precision": 0.1,
+        "macro_recall": 0.25,
+        "macro_f1": 0.14285714285714285,
+        "per_class_metrics": {
+            "account": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1-score": 0.0,
+                "support": 1.0
+            },
+            "general": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1-score": 0.0,
+                "support": 1.0
+            },
+            "hardware": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1-score": 0.0,
+                "support": 0.0
+            },
+            "network": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1-score": 0.0,
+                "support": 0.0
+            },
+            "payment": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1-score": 0.0,
+                "support": 0.0
+            },
+            "software": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1-score": 0.0,
+                "support": 1.0
+            },
+            "technical": {
+                "precision": 0.4,
+                "recall": 1.0,
+                "f1-score": 0.5714285714285714,
+                "support": 2.0
+            }
+        }
+    }
+}
