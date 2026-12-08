@@ -1,0 +1,26 @@
+ticket_id,subject,description,priority,channel,category,model_text,text_length,word_count,has_urgent_words
+TKT001,login problem,cannot login to my account,high,email,account,login problem cannot login to my account,40,7,False
+TKT002,server down,main application server is down urgent,critical,portal,technical,server down main application server is down urgent,50,8,True
+TKT003,password reset,need help resetting my password,medium,chat,account,password reset need help resetting my password,46,7,False
+TKT004,payment failed,online payment failed during checkout,high,email,payment,payment failed online payment failed during checkout,52,7,True
+TKT005,network issue,office network connection is not working,high,portal,network,network issue office network connection is not working,54,8,True
+TKT006,email not working,unable to send or receive emails,medium,email,technical,email not working unable to send or receive emails,50,9,False
+TKT007,software error,application showing unexpected error,high,chat,technical,software error application showing unexpected error,51,6,True
+TKT008,account locked,my account is locked please help,medium,portal,account,account locked my account is locked please help,47,8,False
+TKT009,slow system,system performance is very slow,low,email,technical,slow system system performance is very slow,43,7,False
+TKT010,printer issue,office printer is not responding,medium,chat,hardware,printer issue office printer is not responding,46,7,True
+TKT011,website unavailable,company website is not opening,critical,portal,technical,website unavailable company website is not opening,50,7,False
+TKT012,update request,need latest software update,low,email,software,update request need latest software update,42,6,False
+TKT013,data recovery,important files were deleted accidentally,high,chat,technical,data recovery important files were deleted accidentally,55,7,False
+TKT014,vpn connection,vpn connection failed while working remotely,high,portal,network,vpn connection vpn connection failed while working remotely,59,8,True
+TKT015,access denied,getting access denied message,medium,email,account,access denied getting access denied message,43,6,False
+TKT016,application crash,application crashes during startup,critical,chat,technical,application crash application crashes during startup,52,6,False
+TKT017,backup failure,daily backup process failed,high,portal,technical,backup failure daily backup process failed,42,6,True
+TKT018,hardware replacement,keyboard is damaged and needs replacement,low,email,hardware,hardware replacement keyboard is damaged and needs replacement,62,8,False
+TKT019,license issue,software license activation failed,medium,chat,software,license issue software license activation failed,48,6,True
+TKT020,support request,need assistance with system configuration,medium,portal,general,support request need assistance with system configuration,57,7,False
+TKT021,urgent server error,asap server error affecting all users,critical,email,technical,urgent server error asap server error affecting all users,57,9,True
+TKT022,missing priority,my dashboard is not loading,medium,portal,technical,missing priority my dashboard is not loading,44,7,False
+TKT023,missing channel,unable to access the company portal,high,portal,account,missing channel unable to access the company portal,51,8,False
+TKT024,missing category,internet connection failed,medium,chat,general,missing category internet connection failed,43,5,True
+TKT025,special issue,application error failed to open,medium,portal,general,special issue application error failed to open,46,7,True

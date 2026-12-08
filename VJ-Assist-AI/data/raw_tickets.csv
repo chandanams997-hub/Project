@@ -1,0 +1,27 @@
+
+ticket_id,subject,description,priority,channel,category
+TKT001,Login problem,Cannot login to my account,high,email,account
+TKT002,Server down,Main application server is down urgent,critical,portal,technical
+TKT003,Password reset,Need help resetting my password,medium,chat,account
+TKT004,Payment failed,Online payment failed during checkout,high,email,payment
+TKT005,Network issue,Office network connection is not working,high,portal,network
+TKT006,Email not working,Unable to send or receive emails,medium,email,technical
+TKT007,Software error,Application showing unexpected error,high,chat,technical
+TKT008,Account locked,My account is locked please help,medium,portal,account
+TKT009,Slow system,System performance is very slow,low,email,technical
+TKT010,Printer issue,Office printer is not responding,medium,chat,hardware
+TKT011,Website unavailable,Company website is not opening,critical,portal,technical
+TKT012,Update request,Need latest software update,low,email,software
+TKT013,Data recovery,Important files were deleted accidentally,high,chat,technical
+TKT014,VPN connection,VPN connection failed while working remotely,high,portal,network
+TKT015,Access denied,Getting access denied message,medium,email,account
+TKT016,Application crash,Application crashes during startup,critical,chat,technical
+TKT017,Backup failure,Daily backup process failed,high,portal,technical
+TKT018,Hardware replacement,Keyboard is damaged and needs replacement,low,email,hardware
+TKT019,License issue,Software license activation failed,medium,chat,software
+TKT020,Support request,Need assistance with system configuration,medium,portal,general
+TKT021,URGENT server error,ASAP server error affecting all users,critical,email,technical
+TKT022,Missing priority,My dashboard is not loading,,portal,technical
+TKT023,Missing channel,Unable to access the company portal,high,,account
+TKT024,Missing category,Internet connection failed,medium,chat,
+TKT025,  Special!! Issue  ,   Application error!!! Failed to open   ,invalid,unknown,unknown

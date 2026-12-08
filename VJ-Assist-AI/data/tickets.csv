@@ -1,0 +1,27 @@
+
+ticket_id,customer_name,product,issue_text,priority,category,status,created_at
+TKT001,Rahul,WebApp,Login page not loading,High,Authentication,Open,2026-12-01
+TKT002,Priya,CloudPortal,Server connection timeout,High,Cloud,Open,2026-12-01
+TKT003,Arun,CRM,Unable to update customer details,Medium,Database,Pending,2026-12-01
+TKT004,Divya,MobileApp,Application crashes during login,High,Bug,Open,2026-12-01
+TKT005,Kiran,WebApp,Password reset email not received,Medium,Authentication,Open,2026-12-01
+TKT006,Meena,ERP,Dashboard loading slowly,Low,Performance,Closed,2026-12-01
+TKT007,Suresh,CloudPortal,Storage capacity exceeded,High,Cloud,Open,2026-12-01
+TKT008,Anita,CRM,Customer search not working,Medium,Bug,Pending,2026-12-01
+TKT009,Manoj,WebApp,Payment page showing error,High,Payment,Open,2026-12-01
+TKT010,Neha,MobileApp,Notification not received,Low,Notification,Open,2026-12-01
+TKT011,Vijay,ERP,Unable to generate monthly report,Medium,Reporting,Pending,2026-12-01
+TKT012,Swathi,CloudPortal,Cloud deployment failed,High,Deployment,Open,2026-12-01
+TKT013,Ramesh,CRM,Duplicate customer records found,Medium,Database,Open,2026-12-01
+TKT014,Pooja,WebApp,Website displaying blank screen,High,Bug,Open,2026-12-01
+TKT015,Ajay,MobileApp,App update installation failed,Medium,Installation,Pending,2026-12-01
+TKT016,Shilpa,ERP,Incorrect invoice calculation,High,Payment,Open,2026-12-01
+TKT017,Deepak,CloudPortal,Unable to access cloud dashboard,High,Authentication,Open,2026-12-01
+TKT018,Kavya,CRM,Export function not working,Low,Reporting,Closed,2026-12-01
+TKT019,Harish,WebApp,Page takes too long to load,Medium,Performance,Open,2026-12-01
+TKT020,Preethi,MobileApp,Profile picture upload failed,Low,Upload,Pending,2026-12-01
+TKT021,Naveen,ERP,Database connection lost,High,Database,Open,2026-12-01
+TKT022,Akshaya,CloudPortal,SSL certificate warning,High,Security,Open,2026-12-01
+TKT023,Sunil,CRM,Unable to delete old records,Medium,Database,Pending,2026-12-01
+TKT024,Monika,WebApp,Search results showing incorrect data,Medium,Bug,Open,2026-12-01
+TKT025,Prakash,MobileApp,Application update request,Low,Update,Closed,2026-12-01

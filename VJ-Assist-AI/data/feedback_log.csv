@@ -1,0 +1,4 @@
+ticket_text,predicted_label,confidence,corrected_label,reviewer_notes,timestamp
+Unable to login to my account,technical,0.3637,account,Correct category is account,2026-12-08T05:53:45.630144+00:00
+My payment failed,general,0.45,payment,Payment-related issue,2026-12-08T05:54:21.906976+00:00
+Internet connection is not working,technical,0.52,network,Network connectivity issue,2026-12-08T05:54:31.642147+00:00

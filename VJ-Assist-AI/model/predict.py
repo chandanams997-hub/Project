@@ -1,11 +1,13 @@
-
 import pickle
+import os
 from pathlib import Path
+
+from model.explain import get_prediction_explanation
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 MODEL_DIR = BASE_DIR / "artifacts"
 
-CONFIDENCE_THRESHOLD = 0.60
+REVIEW_THRESHOLD = float(os.getenv("REVIEW_THRESHOLD", "0.60"))
 
 _model = None
 _vectorizer = None
@@ -54,11 +56,19 @@ def predict_ticket_category(text):
         for label, score in zip(model.classes_, probabilities)
     }
 
-    manual_review = confidence < CONFIDENCE_THRESHOLD
+    manual_review = confidence < REVIEW_THRESHOLD
+
+    top_features = get_prediction_explanation(
+        text, model, vectorizer
+    )
 
     return {
         "predicted_label": str(prediction),
         "confidence": round(confidence, 4),
         "manual_review": manual_review,
-        "class_probabilities": scores
+        "review_required": manual_review,
+        "review_threshold": REVIEW_THRESHOLD,
+        "class_probabilities": scores,
+        "top_features": top_features
     }
+      
