@@ -1,7 +1,6 @@
-
 """
-Smart Support Ticket Classifier API
-Day 5 - Explainable Predictions, Feedback and Analysis Dashboard
+VJ Assist AI - Smart Support Ticket Classifier API
+Day 7 - API Release Readiness
 """
 
 from fastapi import FastAPI, HTTPException
@@ -14,25 +13,35 @@ import pandas as pd
 import csv
 import json
 import html
+import logging
 
 from model.predict import predict_ticket_category
-
-
-app = FastAPI(
-    title="Smart Support Ticket Classifier API",
-    description="Day 5 - Explainable Predictions and Feedback API",
-    version="5.0"
-)
+from review_queue import add_review_item, get_pending_reviews
 
 BASE_DIR = Path(__file__).resolve().parent
-
 PROCESSED_FILE = BASE_DIR / "data" / "processed_tickets.csv"
 FEEDBACK_FILE = BASE_DIR / "data" / "feedback_log.csv"
 ANALYSIS_FILE = BASE_DIR / "reports" / "analysis_summary.json"
 
+logging.basicConfig(
+    filename=BASE_DIR / "app.log",
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(message)s"
+)
+
+app = FastAPI(
+    title="VJ Assist AI - Smart Support Ticket Classifier API",
+    description="Day 7 - Release Ready Support Ticket Classification API",
+    version="7.0"
+)
+
 
 class TicketRequest(BaseModel):
-    text: str
+    text: str = Field(min_length=1)
+
+
+class BatchTicketRequest(BaseModel):
+    tickets: list[str] = Field(min_length=1, max_length=50)
 
 
 class FeedbackRequest(BaseModel):
@@ -46,97 +55,125 @@ class FeedbackRequest(BaseModel):
 @app.get("/")
 def home():
     return {
-        "message": "Smart Support Ticket Classifier API is running!",
-        "version": "Day 5"
+        "message": "VJ Assist AI API is running",
+        "version": "7.0"
+    }
+
+
+@app.get("/health")
+def health():
+    return {
+        "status": "healthy",
+        "model_available": (
+            (BASE_DIR / "artifacts" / "trained_model.pkl").exists()
+            and (BASE_DIR / "artifacts" / "vectorizer.pkl").exists()
+        ),
+        "timestamp": datetime.now(timezone.utc).isoformat()
     }
 
 
 @app.get("/tickets/preview")
 def preview_tickets():
-
     if not PROCESSED_FILE.exists():
-        raise HTTPException(
-            status_code=404,
-            detail="Processed dataset not found. Run python preprocess.py first."
-        )
+        raise HTTPException(status_code=404, detail="Processed dataset not found.")
 
     try:
         df = pd.read_csv(PROCESSED_FILE)
         preview = json.loads(df.head(10).to_json(orient="records"))
-
         return {
             "total_preview_records": len(preview),
             "tickets": preview
         }
-
     except Exception as error:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Unable to load tickets: {str(error)}"
-        )
+        logging.exception("Ticket preview failed")
+        raise HTTPException(status_code=500, detail=str(error))
 
 
 @app.post("/predict")
 def predict_ticket(request: TicketRequest):
-
     if not request.text.strip():
-        raise HTTPException(
-            status_code=400,
-            detail="Ticket text cannot be empty."
-        )
+        raise HTTPException(status_code=400, detail="Ticket text cannot be empty.")
 
     try:
         result = predict_ticket_category(request.text)
+
+        if result.get("manual_review"):
+            add_review_item(request.text, result)
+            logging.info("Low-confidence ticket added to review queue")
 
         return {
             "success": True,
             "ticket_text": request.text,
             **result
         }
-
     except FileNotFoundError as error:
         raise HTTPException(status_code=503, detail=str(error))
-
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
-
     except Exception as error:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Prediction failed: {str(error)}"
-        )
+        logging.exception("Prediction failed")
+        raise HTTPException(status_code=500, detail=f"Prediction failed: {str(error)}")
+
+
+@app.post("/predict-batch")
+def predict_batch(request: BatchTicketRequest):
+    results = []
+
+    for ticket in request.tickets:
+        if not ticket.strip():
+            results.append({
+                "success": False,
+                "error": "Ticket text cannot be empty."
+            })
+            continue
+
+        try:
+            prediction = predict_ticket_category(ticket)
+
+            if prediction.get("manual_review"):
+                add_review_item(ticket, prediction)
+
+            results.append({
+                "success": True,
+                "ticket_text": ticket,
+                **prediction
+            })
+        except Exception as error:
+            logging.exception("Batch prediction failed")
+            results.append({
+                "success": False,
+                "ticket_text": ticket,
+                "error": str(error)
+            })
+
+    return {
+        "total_tickets": len(request.tickets),
+        "results": results
+    }
+
+
+@app.get("/review-queue")
+def review_queue():
+    pending = get_pending_reviews()
+    return {
+        "total_pending": len(pending),
+        "reviews": pending
+    }
 
 
 @app.post("/feedback")
 def submit_feedback(feedback: FeedbackRequest):
-
     if not feedback.ticket_text.strip():
-        raise HTTPException(
-            status_code=400,
-            detail="Ticket text cannot be empty."
-        )
+        raise HTTPException(status_code=400, detail="Ticket text cannot be empty.")
 
     if not feedback.predicted_label.strip():
-        raise HTTPException(
-            status_code=400,
-            detail="Predicted label cannot be empty."
-        )
+        raise HTTPException(status_code=400, detail="Predicted label cannot be empty.")
 
     FEEDBACK_FILE.parent.mkdir(parents=True, exist_ok=True)
-
-    file_exists = (
-        FEEDBACK_FILE.exists()
-        and FEEDBACK_FILE.stat().st_size > 0
-    )
+    file_exists = FEEDBACK_FILE.exists() and FEEDBACK_FILE.stat().st_size > 0
 
     try:
-        with open(
-            FEEDBACK_FILE,
-            "a",
-            newline="",
-            encoding="utf-8"
-        ) as file:
-
+        with open(FEEDBACK_FILE, "a", newline="", encoding="utf-8") as file:
             writer = csv.DictWriter(
                 file,
                 fieldnames=[
@@ -161,200 +198,68 @@ def submit_feedback(feedback: FeedbackRequest):
                 "timestamp": datetime.now(timezone.utc).isoformat()
             })
 
+        logging.info("Reviewer feedback saved")
         return {
             "success": True,
             "message": "Feedback saved successfully."
         }
-
     except Exception as error:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Unable to save feedback: {str(error)}"
-        )
+        logging.exception("Feedback saving failed")
+        raise HTTPException(status_code=500, detail=str(error))
+
+
+@app.get("/model-info")
+def model_info():
+    model_path = BASE_DIR / "artifacts" / "trained_model.pkl"
+    vectorizer_path = BASE_DIR / "artifacts" / "vectorizer.pkl"
+
+    return {
+        "model_name": "Smart Support Ticket Classifier",
+        "model_version": "7.0",
+        "model_available": model_path.exists() and vectorizer_path.exists(),
+        "model_file": model_path.name,
+        "vectorizer_file": vectorizer_path.name
+    }
 
 
 @app.get("/analysis/summary")
 def get_analysis_summary():
-
     if not ANALYSIS_FILE.exists():
-        raise HTTPException(
-            status_code=404,
-            detail="Analysis report not found. Run python analysis.py first."
-        )
+        raise HTTPException(status_code=404, detail="Analysis report not found.")
 
     try:
         with open(ANALYSIS_FILE, "r", encoding="utf-8") as file:
             return json.load(file)
-
     except Exception as error:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Unable to read analysis report: {str(error)}"
-        )
+        logging.exception("Analysis summary failed")
+        raise HTTPException(status_code=500, detail=str(error))
 
 
 @app.get("/dashboard", response_class=HTMLResponse)
 def dashboard():
-
     if not ANALYSIS_FILE.exists():
-        raise HTTPException(
-            status_code=404,
-            detail="Analysis report not found. Run python analysis.py first."
-        )
+        raise HTTPException(status_code=404, detail="Analysis report not found.")
 
     with open(ANALYSIS_FILE, "r", encoding="utf-8") as file:
         data = json.load(file)
 
-    class_rows = ""
-    for category, score in data["class_wise_accuracy"].items():
-        class_rows += (
-            f"<tr><td>{html.escape(str(category))}</td>"
-            f"<td>{float(score) * 100:.1f}%</td></tr>"
-        )
-
-    error_rows = ""
-    for ticket in data["misclassified_tickets"]:
-        error_rows += (
-            "<tr>"
-            f"<td>{html.escape(str(ticket['ticket_id']))}</td>"
-            f"<td>{html.escape(str(ticket['actual_label']))}</td>"
-            f"<td>{html.escape(str(ticket['predicted_label']))}</td>"
-            f"<td>{float(ticket['confidence']) * 100:.1f}%</td>"
-            "</tr>"
-        )
-
-    review_rows = ""
-    for ticket in data["low_confidence_tickets"]:
-        review_rows += (
-            "<tr>"
-            f"<td>{html.escape(str(ticket['ticket_id']))}</td>"
-            f"<td>{html.escape(str(ticket['predicted_label']))}</td>"
-            f"<td>{float(ticket['confidence']) * 100:.1f}%</td>"
-            "</tr>"
-        )
-
-    recent_feedback = []
-    if FEEDBACK_FILE.exists():
-        feedback_df = pd.read_csv(FEEDBACK_FILE).tail(5).iloc[::-1]
-        for _, row in feedback_df.iterrows():
-            recent_feedback.append(
-                "<tr>"
-                f"<td>{html.escape(str(row.get('predicted_label', '')))}</td>"
-                f"<td>{html.escape(str(row.get('corrected_label', '')))}</td>"
-                f"<td>{html.escape(str(row.get('reviewer_notes', '')))}</td>"
-                "</tr>"
-            )
-
-    feedback_rows = "".join(recent_feedback)
-
     return f"""
-    <!DOCTYPE html>
     <html>
     <head>
         <title>VJ Assist AI Dashboard</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1">
         <style>
-            body {{
-                font-family: Arial, sans-serif;
-                background: #f2f4f8;
-                margin: 25px;
-                color: #222;
-            }}
+            body {{ font-family: Arial; margin: 30px; background: #f2f4f8; }}
             h1 {{ color: #17365d; }}
-            .cards {{
-                display: flex;
-                flex-wrap: wrap;
-                gap: 15px;
-            }}
-            .card {{
-                background: white;
-                padding: 20px;
-                border-radius: 8px;
-                min-width: 150px;
-                box-shadow: 0 2px 6px #ccc;
-            }}
-            .number {{
-                font-size: 25px;
-                font-weight: bold;
-                color: #1769aa;
-            }}
-            table {{
-                width: 100%;
-                border-collapse: collapse;
-                background: white;
-                margin-bottom: 25px;
-            }}
-            th, td {{
-                padding: 10px;
-                border: 1px solid #ddd;
-                text-align: left;
-            }}
-            th {{ background: #17365d; color: white; }}
-            h2 {{ color: #17365d; margin-top: 30px; }}
+            .card {{ background: white; padding: 20px; margin: 10px 0; border-radius: 8px; }}
         </style>
     </head>
     <body>
         <h1>VJ Assist AI - Support Ticket Dashboard</h1>
-
-        <div class="cards">
-            <div class="card">
-                Total Tickets
-                <div class="number">{data['total_tickets']}</div>
-            </div>
-            <div class="card">
-                Model Accuracy
-                <div class="number">{data['overall_accuracy_percentage']}%</div>
-            </div>
-            <div class="card">
-                Misclassified
-                <div class="number">{data['misclassified_count']}</div>
-            </div>
-            <div class="card">
-                Low Confidence
-                <div class="number">{data['low_confidence_count']}</div>
-            </div>
-            <div class="card">
-                Feedback Records
-                <div class="number">{data['feedback_records']}</div>
-            </div>
-        </div>
-
-        <h2>Class-wise Performance</h2>
-        <table>
-            <tr><th>Category</th><th>Recall</th></tr>
-            {class_rows}
-        </table>
-
-        <h2>Misclassified Tickets</h2>
-        <table>
-            <tr>
-                <th>Ticket ID</th>
-                <th>Actual Category</th>
-                <th>Predicted Category</th>
-                <th>Confidence</th>
-            </tr>
-            {error_rows or '<tr><td colspan="4">No misclassified tickets</td></tr>'}
-        </table>
-
-        <h2>Low-confidence Tickets</h2>
-        <table>
-            <tr>
-                <th>Ticket ID</th>
-                <th>Predicted Category</th>
-                <th>Confidence</th>
-            </tr>
-            {review_rows or '<tr><td colspan="3">No low-confidence tickets</td></tr>'}
-        </table>
-
-        <h2>Recent Reviewer Feedback</h2>
-        <table>
-            <tr>
-                <th>Predicted Category</th>
-                <th>Corrected Category</th>
-                <th>Reviewer Notes</th>
-            </tr>
-            {feedback_rows or '<tr><td colspan="3">No feedback available</td></tr>'}
-        </table>
+        <div class="card">Total Tickets: {data.get('total_tickets', 0)}</div>
+        <div class="card">Model Accuracy: {data.get('overall_accuracy_percentage', 0)}%</div>
+        <div class="card">Misclassified: {data.get('misclassified_count', 0)}</div>
+        <div class="card">Low Confidence: {data.get('low_confidence_count', 0)}</div>
+        <div class="card">Pending Reviews: {len(get_pending_reviews())}</div>
     </body>
     </html>
     """
